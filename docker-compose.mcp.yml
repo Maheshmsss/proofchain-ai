@@ -1,0 +1,24 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  proofchain-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.mcp
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8001
+      MCP_AUTH_ENABLED: "true"
+      PROOFCHAIN_REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - redis
+    ports:
+      - "8001:8001"

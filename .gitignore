@@ -1,0 +1,66 @@
+# Environment files: never commit real secrets. Keep only the public templates.
+.env
+.env.*
+!.env.example
+!.env.staging.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+backend/app/uploads/*
+backend/app/vector_store/*
+data/vectors/*
+storage/uploads/*
+storage/processed/*
+storage/reports/*
+*.log
+
+# Local key material and database backups.
+*.pfx
+*.p12
+*.pem
+*.key
+*.crt
+*.cer
+certs/
+backups/
+
+
+
+@'
+
+# Local test outputs and diagnostic logs
+*_results.txt
+logs_*.txt
+p0_*.txt
+p0_*.json
+phase*_*.txt
+pytest_*.txt
+security_probe_results.txt
+cross_worker_results.txt
+embedding_faiss_results.txt
+functional_api_results.txt
+mcp_probe_results.txt
+prod_config_results.txt
+redis_*_results.txt
+auth_logout_results.txt
+e2e_finish_results.txt
+
+# Test artifacts and generated evaluation reports
+e2e_artifacts/
+reports/
+.deepeval/
+.pytest-temp/
+pytest-cache-files-*/
+
+# Local test documents and generated files
+scripts/test_invoice.png
+scripts/test_payments.csv
+scripts/test_payments.xlsx
+'@ | Add-Content .gitignore
+# Dependency installation logs
+ai_eval_deepeval_deps_log.txt
+ai_eval_install_log.txt
+ai_eval_ragas_install_log.txt

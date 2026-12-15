@@ -1,0 +1,53 @@
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HF_HOME=/opt/hf-cache
+
+WORKDIR /app
+
+# System dependencies: Microsoft ODBC Driver 18 (signed Microsoft repo),
+# Tesseract/poppler for document processing, and libgomp for FAISS/torch.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates curl gnupg2 apt-transport-https \
+        unixodbc unixodbc-dev tesseract-ocr poppler-utils \
+        libgomp1 libgl1 libglib2.0-0 \
+    && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
+        | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
+    && curl -fsSL https://packages.microsoft.com/config/debian/12/prod.list \
+        -o /etc/apt/sources.list.d/mssql-release.list \
+    && apt-get update \
+    && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \
+    && rm -rf /var/lib/apt/lists/* \
+    && odbcinst -q -d -n "ODBC Driver 18 for SQL Server"
+
+COPY requirements.txt .
+# Install CPU-only torch first so the large CUDA runtime is not pulled in.
+# pip is not upgraded (the bundled version is stable).  The BuildKit cache
+# mount keeps downloaded wheels between attempts, and the generous retry and
+# timeout settings tolerate a slow or flaky package index.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --disable-pip-version-check --retries 10 --timeout 180 \
+        --index-url https://download.pytorch.org/whl/cpu torch \
+ && pip install --disable-pip-version-check --retries 10 --timeout 180 \
+        -r requirements.txt
+
+# Bake the pinned embedding model into the image so runtime needs no egress.
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+
+COPY backend ./backend
+
+RUN useradd --create-home --uid 10001 appuser \
+    && mkdir -p /data/uploads /data/vectors \
+    && chown -R appuser:appuser /app /data /opt/hf-cache
+USER appuser
+
+ENV PROOFCHAIN_UPLOAD_DIR=/data/uploads \
+    VECTOR_STORE_PATH=/data/vectors
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:8000/health || exit 1
+
+CMD ["python", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]

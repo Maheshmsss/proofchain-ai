@@ -1,0 +1,16 @@
+# The MCP service runs the same application code and dependency set as the
+# backend; only the entrypoint and port differ.  Building it FROM the backend
+# image avoids a second ~1 GB dependency install (and a second chance to fail
+# on a flaky package index).  Build order: backend first, then mcp.
+FROM proofchain-staging-backend:latest
+
+ENV MCP_TRANSPORT=streamable-http \
+    MCP_HOST=0.0.0.0 \
+    MCP_PORT=8001
+
+EXPOSE 8001
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:${MCP_PORT}/health || exit 1
+
+CMD ["python", "-m", "backend.app.mcp.server", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8001"]

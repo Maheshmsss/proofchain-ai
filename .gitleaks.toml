@@ -1,0 +1,76 @@
+# Secret scanning rules for ProofChain AI.
+# Use in CI or a pre-commit hook:
+#   gitleaks detect --config .gitleaks.toml --no-banner
+#   gitleaks protect --config .gitleaks.toml --staged
+#
+# Local env files are intentionally excluded: they hold the deployment secrets
+# and are git-ignored.  The templates (.env.example, .env.staging.example) only
+# contain placeholders.
+
+title = "ProofChain AI secret scanning"
+
+[allowlist]
+description = "Local secrets, build artefacts, uploads and backups are not committed"
+paths = [
+  '''(^|[\\/])\.env(\.|$)''',
+  '''(^|[\\/])venv[\\/]''',
+  '''(^|[\\/])\.venv[\\/]''',
+  '''(^|[\\/])node_modules[\\/]''',
+  '''(^|[\\/])__pycache__[\\/]''',
+  '''(^|[\\/])\.pytest_cache[\\/]''',
+  '''(^|[\\/])backend[\\/]app[\\/]uploads[\\/]''',
+  '''(^|[\\/])data[\\/]''',
+  '''(^|[\\/])backups[\\/]''',
+  '''(^|[\\/])reports[\\/]final-production-readiness[\\/]evidence[\\/]''',
+  '''(^|[\\/])p0_pip_audit\.txt$''',
+]
+# The LangSmith redaction test asserts this sentinel is never rendered; it is a
+# fixture, not a credential.
+regexes = [
+  '''lsv2_secret_do_not_render''',
+]
+
+[[rules]]
+id = "proofchain-private-key"
+description = "Private key material must never be committed"
+regex = '''-----BEGIN (RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----'''
+
+[[rules]]
+id = "proofchain-aws-access-key"
+description = "AWS access key identifier"
+regex = '''\bAKIA[0-9A-Z]{16}\b'''
+
+[[rules]]
+id = "proofchain-github-token"
+description = "GitHub personal access or app token"
+regex = '''\bgh[pousr]_[A-Za-z0-9]{20,}\b'''
+
+[[rules]]
+id = "proofchain-groq-key"
+description = "Groq API key"
+regex = '''\bgsk_[A-Za-z0-9]{20,}\b'''
+
+[[rules]]
+id = "proofchain-langsmith-key"
+description = "LangSmith API key"
+regex = '''\blsv2_[A-Za-z0-9_\-]{20,}\b'''
+
+[[rules]]
+id = "proofchain-jwt-literal"
+description = "A signed JWT embedded in source"
+regex = '''\beyJ[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\.[A-Za-z0-9_\-]{8,}\b'''
+
+[[rules]]
+id = "proofchain-connection-string-password"
+description = "ODBC/SQLAlchemy connection string carrying a password"
+regex = '''(?i)mssql\+pyodbc://[^\s"']*PWD=[^;\s"']{4,}'''
+
+[[rules]]
+id = "proofchain-encoded-connection-password"
+description = "Percent-encoded password inside an ODBC connection string"
+regex = '''(?i)odbc_connect=[^\s"']*PWD%3D[A-Za-z0-9%]{4,}'''
+
+[[rules]]
+id = "proofchain-assigned-secret-value"
+description = "A secret-looking value assigned to a security key"
+regex = '''(?i)(JWT_SECRET|DB_PASSWORD|SA_PASSWORD|API_KEY|SECRET_KEY)\s*[:=]\s*["']?[A-Za-z0-9+/=_\-]{24,}["']?'''

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ProofChain AI — payment recovery and evidence intelligence for MSMEs.">
+  <title>ProofChain AI | Evidence Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.468.0/font/lucide.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-gate" id="authGate" hidden>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark"><i class="icon icon-shield-check"></i></span>
+        <div><strong>ProofChain AI</strong><small>EVIDENCE INTELLIGENCE WORKSPACE</small></div>
+      </div>
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" type="button" data-auth-mode="login">Sign in</button>
+        <button class="auth-tab" type="button" data-auth-mode="register">Create organization</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <label id="loginOrgField" hidden>Organization ID<input name="organization_id" type="number" min="1" placeholder="Required for multi-organization users"></label>
+        <p class="auth-error" id="loginError" role="alert"></p>
+        <button class="btn btn-primary auth-submit" type="submit">Sign in</button>
+      </form>
+      <form id="registerForm" class="auth-form" hidden>
+        <label>Organization name<input name="organization_name" type="text" minlength="2" maxlength="150" required></label>
+        <label>Full name<input name="full_name" type="text" minlength="2" maxlength="150" required></label>
+        <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Password (min 12 chars)<input name="password" type="password" minlength="12" autocomplete="new-password" required></label>
+        <p class="auth-error" id="registerError" role="alert"></p>
+        <button class="btn btn-primary auth-submit" type="submit">Create workspace</button>
+      </form>
+    </div>
+  </div>
+  <dialog class="password-dialog" id="passwordDialog">
+    <form class="auth-form" id="passwordForm">
+      <h2>Change password</h2>
+      <p class="panel-subtitle">All current sessions will be signed out.</p>
+      <label>Current password<input name="current_password" type="password" autocomplete="current-password" required></label>
+      <label>New password (min 12 chars)<input name="new_password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+      <p class="auth-error" id="passwordError" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" id="passwordCancel" type="button">Cancel</button>
+        <button class="btn btn-primary" type="submit">Update password</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="ProofChain AI home">
+        <span class="brand-mark"><i class="icon icon-shield-check"></i></span>
+        <span><strong>ProofChain</strong><small>AI EVIDENCE INTELLIGENCE</small></span>
+      </a>
+      <div class="workspace-switch">
+        <span class="workspace-avatar" id="workspaceAvatar">A</span>
+        <span class="workspace-copy">
+          <select id="orgSwitcher" class="workspace-select" aria-label="Active organization"></select>
+          <small id="workspaceRole">Workspace</small>
+        </span>
+      </div>
+      <nav class="nav">
+        <p class="nav-label">WORKSPACE</p>
+        <a class="nav-link active" href="#overview" data-page="overview"><i class="icon icon-layout-dashboard"></i>Overview</a>
+        <a class="nav-link" href="#customers" data-page="customers"><i class="icon icon-users"></i>Customers</a>
+        <a class="nav-link" href="#invoices" data-page="invoices"><i class="icon icon-file-text"></i>Invoices</a>
+        <a class="nav-link" href="#payments" data-page="payments"><i class="icon icon-wallet"></i>Payments</a>
+        <a class="nav-link" href="#purchase-orders" data-page="purchase-orders"><i class="icon icon-clipboard-list"></i>Purchase Orders</a>
+        <a class="nav-link" href="#deliveries" data-page="deliveries"><i class="icon icon-truck"></i>Deliveries</a>
+        <p class="nav-label nav-label-spaced">INTELLIGENCE</p>
+        <a class="nav-link" href="#documents" data-page="documents"><i class="icon icon-folder-open"></i>Documents & Evidence</a>
+        <a class="nav-link" href="#evidence-graph" data-page="evidence-graph"><i class="icon icon-network"></i>Evidence Graph<span class="nav-pill">AI</span></a>
+        <a class="nav-link" href="#ai-intelligence" data-page="ai-intelligence"><i class="icon icon-sparkles"></i>AI Intelligence<span class="nav-pill">RAG</span></a>
+        <a class="nav-link" href="#investigations" data-page="investigations"><i class="icon icon-search-check"></i>Investigations</a>
+        <a class="nav-link" href="#reports" data-page="reports"><i class="icon icon-chart-no-axes-combined"></i>Reports</a>
+        <a class="nav-link" href="#audit-logs" data-page="audit-logs"><i class="icon icon-history"></i>Audit Logs</a>
+        <p class="nav-label nav-label-spaced">PREFERENCES</p>
+        <a class="nav-link" href="#settings" data-page="settings"><i class="icon icon-settings"></i>Settings</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon"><i class="icon icon-life-buoy"></i></span><strong>Need a hand?</strong><small>Explore the ProofChain help centre.</small><a href="mailto:support@proofchain.ai">Get support <i class="icon icon-arrow-up-right"></i></a></div>
+        <div class="profile">
+          <div class="profile-avatar" id="userInitials">PC</div>
+          <div class="profile-info"><strong id="userName">Signed out</strong><small id="userRole">—</small></div>
+          <button class="icon-button" id="changePasswordButton" type="button" title="Change password" aria-label="Change password"><i class="icon icon-key"></i></button>
+          <button class="icon-button" id="logoutButton" type="button" title="Sign out" aria-label="Sign out"><i class="icon icon-log-out"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="mobileMenu" aria-label="Toggle menu"><i class="icon icon-menu"></i></button>
+        <div class="breadcrumb"><span>Workspace</span><i class="icon icon-chevron-right"></i><strong id="breadcrumbCurrent">Overview</strong></div>
+        <div class="topbar-actions">
+          <label class="global-search"><i class="icon icon-search"></i><input id="globalSearch" type="search" placeholder="Search anything..."><kbd>⌘ K</kbd></label>
+          <button class="icon-button notification-button" aria-label="Notifications"><i class="icon icon-bell"></i><span></span></button>
+          <div class="topbar-divider"></div>
+          <button class="top-profile" id="topLogoutButton" type="button" title="Sign out"><span class="profile-avatar small" id="topUserInitials">PC</span><i class="icon icon-log-out"></i></button>
+        </div>
+      </header>
+      <section class="page-content" id="pageContent" aria-live="polite"></section>
+      <footer class="footer"><span>© 2026 ProofChain AI</span><span>Evidence-led decisions. Clearer payment journeys.</span><span class="system-status"><b></b> Workspace ready</span></footer>
+    </main>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
